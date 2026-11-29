@@ -5,119 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f7f4ed">
-<title>Chat</title>
+<meta name="theme-color" content="#ffffff">
+<title>WhatsApp</title>
 <style>
-:root{--green:#d9fdd3;--ink:#111b21;--muted:#667781;--line:#e9edef}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#efeae2}
-body{overflow:hidden}
-.app{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:auto;background:#efeae2;position:relative}
-.header{height:68px;flex:none;background:#f7f4ed;display:flex;align-items:center;padding:0 12px;gap:12px;border-bottom:1px solid #e5e1d9}
-.back{font-size:31px;line-height:1;color:#111;width:25px;text-align:center}
-.avatar{width:42px;height:42px;border-radius:50%;background:#d9d9d9;display:grid;place-items:center;color:#707070;font-size:22px;border:1px solid #c9c9c9}
-.person{min-width:0;flex:1}
-.name{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{font-size:13px;color:#667781;margin-top:2px}
-.actions{display:flex;gap:18px;font-size:25px;align-items:center;padding-right:5px}
-.chat{flex:1;overflow-y:auto;padding:12px 9px 16px;background-color:#efeae2;background-image:url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d9d1c5' stroke-width='1' opacity='.48'%3E%3Cpath d='M20 20l14 8-4 15-16-2zM100 15q20 10 5 25t-25 0q-5-15 20-25zM145 70l18 8-5 18-18-7zM35 105q10-15 22 0t-4 23q-20 0-18-23zM95 110l20-8 8 20-20 9zM10 155l15-10 12 13-12 12zM145 145q-5-20 15-20t12 20z'/%3E%3Ccircle cx='72' cy='65' r='12'/%3E%3Cpath d='M65 65h14M72 58v14M120 155q-8-14 5-18t15 9M45 35l8-8 8 8-8 8z'/%3E%3C/g%3E%3C/svg%3E")}
-.message{max-width:86%;width:max-content;min-width:72px;padding:7px 9px 5px;border-radius:8px;margin:3px 0 7px;position:relative;box-shadow:0 1px 1px #00000012;font-size:16px;line-height:1.34;white-space:pre-wrap;overflow-wrap:anywhere}
-.in{background:#fff;border-top-left-radius:2px;margin-right:auto}
-.out{background:var(--green);border-top-right-radius:2px;margin-left:auto}
-.meta{display:flex;justify-content:flex-end;gap:4px;color:#667781;font-size:11px;margin-top:3px;white-space:nowrap}
-.ticks{color:#53a6e7;font-size:13px;font-weight:700}
-.photo{display:block;max-width:100%;width:270px;border-radius:7px;margin-top:2px}
-.composer{flex:none;background:#f7f4ed;display:flex;align-items:center;gap:9px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));}
-.plus{font-size:29px;color:#111;width:25px;text-align:center}
-.entry{flex:1;min-height:42px;background:#fff;border:1px solid #d5d9dc;border-radius:24px;padding:10px 15px;font-size:16px;outline:none;resize:none;max-height:100px}
-.send{border:0;background:#128c7e;color:#fff;border-radius:50%;width:42px;height:42px;font-size:20px}
-.parent{display:none;position:absolute;inset:0;background:#fff;z-index:5;padding:18px;overflow:auto}
-.parent.show{display:block}
-.parent h2{font-size:20px;margin:4px 0 12px}
-.parent p{font-size:14px;color:#58656d;line-height:1.4}
-.parent textarea,.parent input{width:100%;font:16px -apple-system;padding:11px;border:1px solid #ccd2d6;border-radius:10px;margin:6px 0 12px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:0;border-radius:10px;padding:11px 14px;background:#128c7e;color:#fff;font-weight:600;font-size:15px}
-.btn.secondary{background:#e9edef;color:#263238}
-.small{font-size:12px;color:#667781}
-.datepill{margin:5px auto 12px;width:max-content;background:#fff8d7;color:#54656d;padding:5px 10px;border-radius:8px;font-size:11px;box-shadow:0 1px 1px #0001}
-
-.actions .action-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:26px}
-.actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.actions .action-menu{font-size:25px;line-height:1;font-weight:600}
+:root{--ink:#111b21;--muted:#667781;--line:#e9edef;--green:#25d366;--wa:#075e54}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff}body{overflow:hidden}.app{height:100dvh;max-width:760px;margin:auto;background:#fff;position:relative;display:flex;flex-direction:column;overflow:hidden}
+/* Chat-Übersicht */
+.list-screen{height:100%;display:flex;flex-direction:column;background:#fff}.top-tools{height:74px;flex:none;padding:10px 26px 8px;display:flex;align-items:center;justify-content:space-between}.tool-left,.tool-right{display:flex;align-items:center;gap:18px}.round-tool{width:50px;height:50px;border:1px solid #e3e5e7;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111}.round-tool svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.plus-tool{width:50px;height:50px;border-radius:50%;background:#20b96b;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:300;line-height:1}.list-title{font-size:48px;line-height:1.08;font-weight:750;letter-spacing:-1.7px;padding:8px 28px 20px;flex:none}.chat-list{flex:1;overflow:auto;padding:0 12px 8px 27px}.chat-row{height:101px;display:flex;align-items:center;gap:20px;position:relative;padding-right:6px;cursor:pointer;background:#fff}.chat-row:after{content:"";height:1px;background:#e5e5e5;position:absolute;left:120px;right:0;bottom:0}.chat-row:last-child:after{display:none}.list-avatar{width:100px;height:100px;flex:none;border-radius:50%;display:grid;place-items:center;background:#e9e3f7;color:#665b88;font-size:30px;font-weight:600;overflow:hidden}.list-avatar.unknown{background:#e8e9eb;color:#667078}.row-copy{min-width:0;flex:1;padding:0 0 1px}.row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}.row-name{font-size:23px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row-time{font-size:16px;color:#777;white-space:nowrap}.row-preview{font-size:19px;color:#6b6b6b;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.row-preview.unread{color:#111;font-weight:500}.bottom-tabs{height:80px;flex:none;margin:0 24px calc(7px + env(safe-area-inset-bottom));border-radius:42px;background:#f8f8f8;box-shadow:0 1px 5px #00000012;display:flex;align-items:center;justify-content:space-around;padding:5px 8px}.tab{min-width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#111;font-size:14px}.tab svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tab.active{background:#e8e8e8;border-radius:32px;align-self:stretch;min-width:104px}.tab-avatar{width:32px;height:32px;border-radius:50%;background:#e3d9d2;display:grid;place-items:center;font-size:17px}
+/* Chat-Ansicht */
+.chat-screen{display:none;position:absolute;inset:0;flex-direction:column;background:#efeae2}.chat-screen.open{display:flex}.chat-header{height:66px;flex:none;background:#f7f4ed;display:flex;align-items:center;padding:0 12px;gap:10px;border-bottom:1px solid #e5e1d9}.back{font-size:33px;line-height:1;color:#111;width:25px;text-align:center;cursor:pointer}.chat-avatar{width:40px;height:40px;border-radius:50%;background:#e8e9eb;display:grid;place-items:center;color:#707070;font-size:21px;border:1px solid #c9c9c9}.person{min-width:0;flex:1}.name{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{font-size:13px;color:#667781;margin-top:2px}.actions{display:flex;gap:18px;font-size:25px;align-items:center;padding-right:5px}.actions .action-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:26px}.actions svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.action-menu{font-size:25px;line-height:1;font-weight:600}.chat{flex:1;overflow-y:auto;padding:12px 9px 16px;background-color:#efeae2;background-image:url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d9d1c5' stroke-width='1' opacity='.48'%3E%3Cpath d='M20 20l14 8-4 15-16-2zM100 15q20 10 5 25t-25 0q-5-15 20-25zM145 70l18 8-5 18-18-7zM35 105q10-15 22 0t-4 23q-20 0-18-23zM95 110l20-8 8 20-20 9zM10 155l15-10 12 13-12 12zM145 145q-5-20 15-20t12 20z'/%3E%3Ccircle cx='72' cy='65' r='12'/%3E%3Cpath d='M65 65h14M72 58v14M120 155q-8-14 5-18t15 9M45 35l8-8 8 8-8 8z'/%3E%3C/g%3E%3C/svg%3E")}.message{max-width:86%;width:max-content;min-width:72px;padding:7px 9px 5px;border-radius:8px;margin:3px 0 7px;position:relative;box-shadow:0 1px 1px #00000012;font-size:16px;line-height:1.34;white-space:pre-wrap;overflow-wrap:anywhere}.in{background:#fff;border-top-left-radius:2px;margin-right:auto}.out{background:#d9fdd3;border-top-right-radius:2px;margin-left:auto}.meta{display:flex;justify-content:flex-end;gap:4px;color:#667781;font-size:11px;margin-top:3px;white-space:nowrap}.ticks{color:#53a6e7;font-size:13px;font-weight:700}.photo{display:block;max-width:100%;width:270px;border-radius:7px;margin-top:2px}.composer{flex:none;background:#f7f4ed;display:flex;align-items:center;gap:9px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.composer-plus{font-size:29px;color:#111;width:25px;text-align:center}.entry{flex:1;min-height:42px;background:#fff;border:1px solid #d5d9dc;border-radius:24px;padding:10px 15px;font-size:16px;outline:none;resize:none;max-height:100px}.send{border:0;background:#128c7e;color:#fff;border-radius:50%;width:42px;height:42px;font-size:20px}
+.parent{display:none;position:absolute;inset:0;background:#fff;z-index:5;padding:18px;overflow:auto}.parent.show{display:block}.parent h2{font-size:20px;margin:4px 0 12px}.parent p{font-size:14px;color:#58656d;line-height:1.4}.parent textarea,.parent input{width:100%;font:16px -apple-system;padding:11px;border:1px solid #ccd2d6;border-radius:10px;margin:6px 0 12px}.parent .row{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:11px 14px;background:#128c7e;color:#fff;font-weight:600;font-size:15px}.btn.secondary{background:#e9edef;color:#263238}.small{font-size:12px;color:#667781}.datepill{margin:5px auto 12px;width:max-content;background:#fff8d7;color:#54656d;padding:5px 10px;border-radius:8px;font-size:11px;box-shadow:0 1px 1px #0001}
+@media(max-width:430px){.list-title{font-size:48px}.chat-row{height:101px;gap:19px}.list-avatar{width:100px;height:100px}.row-name{font-size:22px}.row-preview{font-size:18px}.chat-row:after{left:120px}}
 </style>
 </head>
 <body>
 <div class="app">
-    <div class="header" id="header">
-    <div class="back">‹</div>
-    <div class="avatar">?</div>
-    <div class="person"><div class="name" id="contactName">Unbekannt</div><div class="sub" id="subline">Kontaktinfo</div></div>
-    <div class="actions" aria-label="Chat-Aktionen">
-      <span class="action-icon" aria-label="Videoanruf">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
-      </span>
-      <span class="action-icon" aria-label="Anruf">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l2 5-2.2 1.7a15 15 0 0 0 4.8 4.8l1.7-2.2 5 2V19a2 2 0 0 1-2 2C10 21 3 14 3 6a2 2 0 0 1 2-2Z"/></svg>
-      </span>
-      <span class="action-menu" aria-label="Weitere Optionen">⋮</span>
+  <section class="list-screen" id="listScreen">
+    <div class="top-tools">
+      <div class="tool-left"><div class="round-tool" aria-label="Weitere Optionen"><span style="font-size:25px;font-weight:700;letter-spacing:2px">•••</span></div></div>
+      <div class="tool-right">
+        <div class="round-tool" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <div class="plus-tool" aria-label="Neuer Chat">＋</div>
+      </div>
     </div>
-  </div>
-  <main class="chat" id="chat">
-    <div class="datepill">Heute</div>
-  </main>
-  <div class="composer">
-    <div class="plus">＋</div>
-    <textarea id="reply" class="entry" rows="1" placeholder=""></textarea>
-    <button class="send" id="send" aria-label="Senden">➤</button>
-  </div>
+    <div class="list-title">Chats</div>
+    <div class="chat-list" id="chatList">
+      <div class="chat-row" id="unknownRow" role="button" tabindex="0" aria-label="Chat mit Unbekannt öffnen">
+        <div class="list-avatar unknown">?</div>
+        <div class="row-copy"><div class="row-head"><div class="row-name">Unbekannt</div><div class="row-time" id="unknownTime">Heute</div></div><div class="row-preview" id="unknownPreview">Du hast eine neue Nachricht</div></div>
+      </div>
+      <div class="chat-row"><div class="list-avatar" style="background:#e9e1fa;color:#8b76b9">M</div><div class="row-copy"><div class="row-head"><div class="row-name">Mara 💕</div><div class="row-time">Gestern</div></div><div class="row-preview">⊘ Diese Nachricht wurde gelöscht.</div></div></div>
+      <div class="chat-row"><div class="list-avatar" style="background:#f1dfd7;color:#936c5a">S</div><div class="row-copy"><div class="row-head"><div class="row-name">Sabrina</div><div class="row-time">Gestern</div></div><div class="row-preview">Bin gespannt ob es ihr hier auch so viel Spaß machen wird</div></div></div>
+      <div class="chat-row"><div class="list-avatar" style="background:#e5e5e5;color:#555">C</div><div class="row-copy"><div class="row-head"><div class="row-name">Christel Hartung</div><div class="row-time">Gestern</div></div><div class="row-preview">😊 👍</div></div></div>
+      <div class="chat-row"><div class="list-avatar" style="background:#dce8e1;color:#547362">E</div><div class="row-copy"><div class="row-head"><div class="row-name">Emmi</div><div class="row-time">Gestern</div></div><div class="row-preview">Ok</div></div></div>
+      <div class="chat-row"><div class="list-avatar" style="background:#e9e9e9;color:#777">V</div><div class="row-copy"><div class="row-head"><div class="row-name">💖Vanessa💖</div><div class="row-time">Gestern</div></div><div class="row-preview">✓✓ Bin gleich auch raus</div></div></div>
+      <div class="chat-row"><div class="list-avatar" style="background:#eadfd6;color:#805e4c">R</div><div class="row-copy"><div class="row-head"><div class="row-name">Raffa</div><div class="row-time">Gestern</div></div><div class="row-preview">Mit 🙏 reagiert auf: „Ich Dank dir Raffa“</div></div></div>
+      <div class="chat-row"><div class="list-avatar" style="background:#dce4ec;color:#536c85">L</div><div class="row-copy"><div class="row-head"><div class="row-name">Lukas Blauscheck</div><div class="row-time">Gestern</div></div><div class="row-preview">✓✓ Christel wird es Montag erfahren!</div></div></div>
+      <div class="chat-row"><div class="list-avatar" style="background:#dce8e1;color:#587c65">M</div><div class="row-copy"><div class="row-head"><div class="row-name">Mario</div><div class="row-time">Gestern</div></div><div class="row-preview">Ja hab ich</div></div></div>
+    </div>
+    <nav class="bottom-tabs">
+      <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 3 2l-3 1z"/><circle cx="12" cy="12" r="2"/></svg><span>Aktuelles</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><path d="M6 3h4l2 5-2.5 2a15 15 0 0 0 4.5 4.5l2-2.5 5 2v4a2 2 0 0 1-2 2C10 20 4 14 4 5a2 2 0 0 1 2-2z"/></svg><span>Anrufe</span></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6M15 15c3-.5 6 1 6 4"/></svg><span>Communities</span></div>
+      <div class="tab active"><svg viewBox="0 0 24 24" style="fill:#111;stroke:#111"><path d="M3 5h18v13H9l-5 3v-3H3z"/></svg><span>Chats</span></div>
+      <div class="tab"><div class="tab-avatar">🙂</div><span>Du</span></div>
+    </nav>
+  </section>
+
+  <section class="chat-screen" id="chatScreen">
+    <div class="chat-header" id="header">
+      <div class="back" id="backButton">‹</div><div class="chat-avatar">?</div>
+      <div class="person"><div class="name">Unbekannt</div><div class="sub">Kontaktinfo</div></div>
+      <div class="actions" aria-label="Chat-Aktionen"><span class="action-icon" aria-label="Videoanruf"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="action-icon" aria-label="Anruf"><svg viewBox="0 0 24 24"><path d="M5 4h3.5l2 5-2.2 1.7a15 15 0 0 0 4.8 4.8l1.7-2.2 5 2V19a2 2 0 0 1-2 2C10 21 3 14 3 6a2 2 0 0 1 2-2Z"/></svg></span><span class="action-menu" aria-label="Weitere Optionen">⋮</span></div>
+    </div>
+    <main class="chat" id="chat"><div class="datepill">Heute</div></main>
+    <div class="composer"><div class="composer-plus">＋</div><textarea id="reply" class="entry" rows="1" placeholder="Nachricht"></textarea><button class="send" id="send" aria-label="Senden">➤</button></div>
+  </section>
   <section class="parent" id="parent">
-    <h2>Elternbereich</h2>
-    <p>Nur für dich: Tippe fünfmal hintereinander auf den Chatkopf, um diesen Bereich zu öffnen oder zu schließen. Hier kannst du neue Nachrichten der unbekannten Person einfügen. Die Kinder sehen diese Werkzeuge im normalen Chat nicht.</p>
-    <label>Neue Nachricht von Unbekannt</label>
-    <textarea id="incoming" rows="4" placeholder="Nachricht eingeben …"></textarea>
-    <div class="row">
-      <button class="btn" id="addIncoming">Nachricht einfügen</button>
-      <button class="btn secondary" id="addPhoto">Foto hinzufügen</button>
-      <input type="file" id="photoInput" accept="image/*" hidden>
-    </div>
-    <p class="small">Du kannst auch selbst im Chat antworten. Nachrichten bleiben auf diesem Gerät gespeichert, solange Browserdaten nicht gelöscht werden.</p>
-    <div class="row">
-      <button class="btn secondary" id="closeParent">Zurück zum Chat</button>
-      <button class="btn secondary" id="clearChat">Chat zurücksetzen</button>
-    </div>
+    <h2>Elternbereich</h2><p>Nur für dich: Tippe fünfmal hintereinander auf den Chatkopf, um diesen Bereich zu öffnen oder zu schließen. Hier kannst du neue Nachrichten der unbekannten Person einfügen. Die Kinder sehen diese Werkzeuge im normalen Chat nicht.</p>
+    <label>Neue Nachricht von Unbekannt</label><textarea id="incoming" rows="4" placeholder="Nachricht eingeben …"></textarea>
+    <div class="row"><button class="btn" id="addIncoming">Nachricht einfügen</button><button class="btn secondary" id="addPhoto">Foto hinzufügen</button><input type="file" id="photoInput" accept="image/*" hidden></div>
+    <p class="small">Nachrichten bleiben auf diesem Gerät im Browser gespeichert.</p>
+    <div class="row"><button class="btn secondary" id="closeParent">Zurück zum Chat</button><button class="btn secondary" id="clearChat">Chat zurücksetzen</button></div>
   </section>
 </div>
 <script>
-const KEY='mystery_chat_v1';
-const chat=document.getElementById('chat');
-let messages=[];
-try{messages=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){messages=[]}
-function timeNow(){return new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
-function save(){localStorage.setItem(KEY,JSON.stringify(messages))}
-function render(){
-  chat.querySelectorAll('.message').forEach(x=>x.remove());
-  messages.forEach(m=>{
-    const b=document.createElement('div');b.className='message '+(m.side==='out'?'out':'in');
-    if(m.type==='photo'){const im=document.createElement('img');im.className='photo';im.src=m.data;b.appendChild(im)}
-    else b.appendChild(document.createTextNode(m.text));
-    const meta=document.createElement('div');meta.className='meta';meta.textContent=m.time;
-    if(m.side==='out'){const ticks=document.createElement('span');ticks.className='ticks';ticks.textContent='✓✓';meta.appendChild(ticks)}
-    b.appendChild(meta);chat.appendChild(b);
-  });
-  chat.scrollTop=chat.scrollHeight;
-}
+const KEY='mystery_chat_v1';const chat=document.getElementById('chat');let messages=[];try{messages=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){messages=[]}
+function timeNow(){return new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}function save(){try{localStorage.setItem(KEY,JSON.stringify(messages))}catch(e){alert('Der Browser-Speicher ist voll. Bitte entferne ein großes Foto.')}}
+function latestPreview(){if(!messages.length)return 'Du hast eine neue Nachricht';const m=messages[messages.length-1];return (m.type==='photo'?'📷 Foto':m.text||'').slice(0,90)}
+function updateList(){document.getElementById('unknownPreview').textContent=latestPreview();document.getElementById('unknownTime').textContent=messages.length?messages[messages.length-1].time:'Heute';}
+function render(){chat.querySelectorAll('.message').forEach(x=>x.remove());messages.forEach(m=>{const b=document.createElement('div');b.className='message '+(m.side==='out'?'out':'in');if(m.type==='photo'){const im=document.createElement('img');im.className='photo';im.src=m.data;b.appendChild(im)}else b.appendChild(document.createTextNode(m.text));const meta=document.createElement('div');meta.className='meta';meta.textContent=m.time;if(m.side==='out'){const ticks=document.createElement('span');ticks.className='ticks';ticks.textContent='✓✓';meta.appendChild(ticks)}b.appendChild(meta);chat.appendChild(b)});chat.scrollTop=chat.scrollHeight;updateList()}
 function add(text,side){if(!text.trim())return;messages.push({text:text.trim(),side,time:timeNow()});save();render()}
-document.getElementById('send').onclick=()=>{const el=document.getElementById('reply');add(el.value,'out');el.value='';};
-document.getElementById('reply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').click()}});
-let taps=0,timer;
-document.getElementById('header').addEventListener('click',()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1200);if(taps>=5){document.getElementById('parent').classList.toggle('show');taps=0}});
-document.getElementById('closeParent').onclick=()=>document.getElementById('parent').classList.remove('show');
-document.getElementById('addIncoming').onclick=()=>{const el=document.getElementById('incoming');add(el.value,'in');el.value='';document.getElementById('parent').classList.remove('show')};
-document.getElementById('addPhoto').onclick=()=>document.getElementById('photoInput').click();
-document.getElementById('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{messages.push({type:'photo',data:r.result,side:'in',time:timeNow()});save();render();document.getElementById('parent').classList.remove('show')};r.readAsDataURL(f)};
-document.getElementById('clearChat').onclick=()=>{if(confirm('Den Chat wirklich zurücksetzen?')){messages=[];save();render();document.getElementById('parent').classList.remove('show')}};
-render();
+function openChat(){document.getElementById('chatScreen').classList.add('open');document.getElementById('listScreen').style.visibility='hidden';document.getElementById('listScreen').setAttribute('aria-hidden','true');render()}
+function closeChat(){document.getElementById('chatScreen').classList.remove('open');document.getElementById('listScreen').style.visibility='visible';document.getElementById('listScreen').removeAttribute('aria-hidden');updateList()}
+document.getElementById('unknownRow').addEventListener('click',openChat);document.getElementById('unknownRow').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat()}});document.getElementById('backButton').onclick=closeChat;
+document.getElementById('send').onclick=()=>{const el=document.getElementById('reply');add(el.value,'out');el.value=''};document.getElementById('reply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').click()}});
+let taps=0,timer;document.getElementById('header').addEventListener('click',()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1200);if(taps>=5){document.getElementById('parent').classList.toggle('show');taps=0}});document.getElementById('closeParent').onclick=()=>document.getElementById('parent').classList.remove('show');document.getElementById('addIncoming').onclick=()=>{const el=document.getElementById('incoming');add(el.value,'in');el.value='';document.getElementById('parent').classList.remove('show')};document.getElementById('addPhoto').onclick=()=>document.getElementById('photoInput').click();document.getElementById('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{messages.push({type:'photo',data:r.result,side:'in',time:timeNow()});save();render();document.getElementById('parent').classList.remove('show')};r.readAsDataURL(f)};document.getElementById('clearChat').onclick=()=>{if(confirm('Den Chat wirklich zurücksetzen?')){messages=[];save();render();document.getElementById('parent').classList.remove('show')}};render();
 </script>
-</body>
-</html>
+</body></html>
