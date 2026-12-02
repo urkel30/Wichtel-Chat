@@ -70,16 +70,106 @@
   </section>
 </div>
 <script>
-const KEY='mystery_chat_v1';const chat=document.getElementById('chat');let messages=[];try{messages=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){messages=[]}
-function timeNow(){return new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}function save(){try{localStorage.setItem(KEY,JSON.stringify(messages))}catch(e){alert('Der Browser-Speicher ist voll. Bitte entferne ein großes Foto.')}}
-function latestPreview(){if(!messages.length)return 'Du hast eine neue Nachricht';const m=messages[messages.length-1];return (m.type==='photo'?'📷 Foto':m.text||'').slice(0,90)}
+const KEY='mystery_chat_v1';
+const DB_NAME='tilda_chat_storage';
+const DB_VERSION=1;
+const STORE='app';
+const chat=document.getElementById('chat');
+let messages=[];
+let db=null;
+
+function openDatabase(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB wird von diesem Browser nicht unterstützt.'));return;}
+    const request=indexedDB.open(DB_NAME,DB_VERSION);
+    request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE);};
+    request.onsuccess=()=>{db=request.result;resolve(db);};
+    request.onerror=()=>reject(request.error||new Error('Datenbank konnte nicht geöffnet werden.'));
+  });
+}
+function dbGet(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly');const req=tx.objectStore(STORE).get('messages');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function dbPut(value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,'messages');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Speichern fehlgeschlagen.'));tx.onabort=()=>reject(tx.error||new Error('Speichern abgebrochen.'));});}
+async function save(){
+  try{await dbPut(messages);return true;}
+  catch(err){console.error('Speichern fehlgeschlagen:',err);alert('Tildas Chat konnte gerade nicht gespeichert werden. Bitte schließe die Seite nicht und prüfe den freien Gerätespeicher.');return false;}
+}
+function timeNow(){return new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
+function latestPreview(){if(!messages.length)return 'Du hast eine neue Nachricht';const m=messages[messages.length-1];return (m.type==='photo'?'📷 Foto':m.text||'').slice(0,90);}
 function updateList(){document.getElementById('unknownPreview').textContent=latestPreview();document.getElementById('unknownTime').textContent=messages.length?messages[messages.length-1].time:'Heute';}
-function render(){chat.querySelectorAll('.message').forEach(x=>x.remove());messages.forEach(m=>{const b=document.createElement('div');b.className='message '+(m.side==='out'?'out':'in');if(m.type==='photo'){const im=document.createElement('img');im.className='photo';im.src=m.data;b.appendChild(im)}else b.appendChild(document.createTextNode(m.text));const meta=document.createElement('div');meta.className='meta';meta.textContent=m.time;if(m.side==='out'){const ticks=document.createElement('span');ticks.className='ticks';ticks.textContent='✓✓';meta.appendChild(ticks)}b.appendChild(meta);chat.appendChild(b)});chat.scrollTop=chat.scrollHeight;updateList()}
-function add(text,side){if(!text.trim())return;messages.push({text:text.trim(),side,time:timeNow()});save();render()}
-function openChat(){document.getElementById('chatScreen').classList.add('open');document.getElementById('listScreen').style.visibility='hidden';document.getElementById('listScreen').setAttribute('aria-hidden','true');render()}
-function closeChat(){document.getElementById('chatScreen').classList.remove('open');document.getElementById('listScreen').style.visibility='visible';document.getElementById('listScreen').removeAttribute('aria-hidden');updateList()}
-document.getElementById('unknownRow').addEventListener('click',openChat);document.getElementById('unknownRow').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat()}});document.getElementById('backButton').onclick=closeChat;
-document.getElementById('send').onclick=()=>{const el=document.getElementById('reply');add(el.value,'out');el.value=''};document.getElementById('reply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').click()}});
-let taps=0,timer;document.getElementById('header').addEventListener('click',()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1200);if(taps>=5){document.getElementById('parent').classList.toggle('show');taps=0}});document.getElementById('closeParent').onclick=()=>document.getElementById('parent').classList.remove('show');document.getElementById('addIncoming').onclick=()=>{const el=document.getElementById('incoming');add(el.value,'in');el.value='';document.getElementById('parent').classList.remove('show')};document.getElementById('addPhoto').onclick=()=>document.getElementById('photoInput').click();document.getElementById('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{messages.push({type:'photo',data:r.result,side:'in',time:timeNow()});save();render();document.getElementById('parent').classList.remove('show')};r.readAsDataURL(f)};document.getElementById('clearChat').onclick=()=>{if(confirm('Den Chat wirklich zurücksetzen?')){messages=[];save();render();document.getElementById('parent').classList.remove('show')}};render();
+function render(){
+  chat.querySelectorAll('.message').forEach(x=>x.remove());
+  messages.forEach(m=>{
+    const b=document.createElement('div');b.className='message '+(m.side==='out'?'out':'in');
+    if(m.type==='photo'){const im=document.createElement('img');im.className='photo';im.src=m.data;b.appendChild(im);}
+    else b.appendChild(document.createTextNode(m.text));
+    const meta=document.createElement('div');meta.className='meta';meta.textContent=m.time;
+    if(m.side==='out'){const ticks=document.createElement('span');ticks.className='ticks';ticks.textContent='✓✓';meta.appendChild(ticks);}
+    b.appendChild(meta);chat.appendChild(b);
+  });
+  chat.scrollTop=chat.scrollHeight;updateList();
+}
+async function add(text,side){if(!text.trim())return;messages.push({text:text.trim(),side,time:timeNow()});render();await save();}
+function openChat(){document.getElementById('chatScreen').classList.add('open');document.getElementById('listScreen').style.visibility='hidden';document.getElementById('listScreen').setAttribute('aria-hidden','true');render();}
+function closeChat(){document.getElementById('chatScreen').classList.remove('open');document.getElementById('listScreen').style.visibility='visible';document.getElementById('listScreen').removeAttribute('aria-hidden');updateList();}
+document.getElementById('unknownRow').addEventListener('click',openChat);
+document.getElementById('unknownRow').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat();}});
+document.getElementById('backButton').onclick=closeChat;
+document.getElementById('send').onclick=async()=>{const el=document.getElementById('reply');const value=el.value;el.value='';await add(value,'out');};
+document.getElementById('reply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').click();}});
+let taps=0,timer;
+document.getElementById('header').addEventListener('click',()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1200);if(taps>=5){document.getElementById('parent').classList.toggle('show');taps=0;}});
+document.getElementById('closeParent').onclick=()=>document.getElementById('parent').classList.remove('show');
+document.getElementById('addIncoming').onclick=async()=>{const el=document.getElementById('incoming');const value=el.value;el.value='';await add(value,'in');document.getElementById('parent').classList.remove('show');};
+document.getElementById('addPhoto').onclick=()=>document.getElementById('photoInput').click();
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('Foto konnte nicht gelesen werden.'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('Die Bilddatei konnte nicht geöffnet werden.'));
+      img.onload=()=>{
+        const maxSide=1280,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        // JPEG-Komprimierung reduziert die Bildgröße meist erheblich.
+        resolve(canvas.toDataURL('image/jpeg',0.72));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+document.getElementById('photoInput').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=await compressImage(f);
+    messages.push({type:'photo',data,side:'in',time:timeNow()});render();
+    const ok=await save();
+    if(ok)document.getElementById('parent').classList.remove('show');
+  }catch(err){console.error(err);alert('Das Foto konnte nicht verarbeitet werden. Bitte probiere ein anderes Bild.');}
+  finally{e.target.value='';}
+};
+document.getElementById('clearChat').onclick=async()=>{if(confirm('Den Chat wirklich zurücksetzen?')){messages=[];render();await save();document.getElementById('parent').classList.remove('show');}};
+async function init(){
+  try{
+    await openDatabase();
+    const stored=await dbGet();
+    if(Array.isArray(stored))messages=stored;
+    else{
+      // Bereits vorhandene Nachrichten aus der alten Version übernehmen.
+      try{const old=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(old))messages=old;}catch(e){messages=[];}
+      await dbPut(messages);
+    }
+    render();
+  }catch(err){
+    console.error('Datenbankstart fehlgeschlagen:',err);
+    // Lesender Notfall-Fallback: vorhandene alte Textnachrichten wenigstens anzeigen.
+    try{const old=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(old))messages=old;}catch(e){messages=[];}
+    render();
+    alert('Der dauerhafte Gerätespeicher konnte nicht geöffnet werden. Deine vorhandenen Nachrichten wurden, soweit möglich, geladen. Bitte öffne diese Seite erneut oder nutze einen aktuellen Safari-Browser.');
+  }
+}
+init();
 </script>
 </body></html>
